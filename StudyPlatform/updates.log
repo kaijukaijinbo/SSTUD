@@ -1,0 +1,31 @@
+--------------------------------------------------------
+[2026-12-31 11:37:00] Project bootstrap 0.1.0
+Editor: Project Engineering
+--------------------------------------------------------
++ Added     Requirements reconstruction and traceable requirement matrices
++ Added     Initial platform compatibility and feature dependency maps
++ Added     Technology landscape research and candidate comparison
++ Added     Risk register and controlled prototype test plan
+> Notes     No final technology selection; prototype evidence is required first
+> Notes     Workspace: Linux x86-64; Flutter, Gradle, .NET and Rust toolchains not found on PATH
+--------------------------------------------------------
+--------------------------------------------------------
+[2026-12-31 11:55:00] Experimental persistence spike 0.1.1
+Editor: Project Engineering
+--------------------------------------------------------
++ Added     Framework-neutral SQLite schema spike: collections, decks, notes, objectives, activities, attempts, media metadata
++ Added     Atomic import-batch rollback, idempotency key, integrity-checked database backup
++ Added     Nine tests for relationships, outcomes, attempt provenance, rollback, WAL and restore
+* Changed   README and milestone state to distinguish persistence spike from the future GUI prototypes
+> Notes     9/9 tests passed on Python 3.13.5 / Linux x86-64
+> Notes     SQLite is provisional and not selected as the production database
+--------------------------------------------------------
+--------------------------------------------------------
+[2026-12-31 12:02:00] Reference schema constraint update 0.1.2
+Editor: Project Engineering
+--------------------------------------------------------
+! Fixed     Enforced attempt skill/objective consistency with a composite foreign key
+! Fixed     Enforced consistency between assisted/independent correctness and assistance flag
++ Added     Regression test for skill/objective mismatch
+> Notes     10/10 tests pass; not a performance benchmark
+--------------------------------------------------------
