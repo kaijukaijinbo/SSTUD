@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="SSTUD multilingual browser vertical-slice experiment">
+  <title>SSTUD — Browser Prototype</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <h1 id="app-title">SSTUD</h1>
+        <p id="app-subtitle" class="muted">Multilingual learning prototype</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="locale-control" for="ui-locale">
+        <span id="ui-language-label">Interface language</span>
+        <select id="ui-locale" aria-label="Interface language">
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+      <span class="local-status"><span class="status-dot"></span><span id="local-status-label">Saved in this browser</span></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro-row" aria-labelledby="page-heading">
+      <div>
+        <p class="eyebrow" id="prototype-label">EXPERIMENTAL WEB VERTICAL SLICE</p>
+        <h2 id="page-heading">One note. Many languages. Different ways to learn.</h2>
+        <p id="page-description" class="muted">The same learning content is reused by separate activity types.</p>
+      </div>
+      <div class="meta-pill" id="dataset-meta">Local IndexedDB · no remote services</div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel content-panel" aria-labelledby="content-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" id="source-label">SOURCE CONTENT</p>
+            <h3 id="content-heading">Multilingual note</h3>
+          </div>
+          <span class="count-pill" id="field-count">—</span>
+        </div>
+        <div class="search-controls">
+          <label class="search-box" for="field-search">
+            <span class="sr-only" id="search-label">Search source text</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="field-search" type="search" placeholder="Find an exact text fragment…" autocomplete="off">
+          </label>
+          <label class="filter-control" for="language-filter">
+            <span class="sr-only" id="filter-label">Filter by language</span>
+            <select id="language-filter"><option value="">All languages</option></select>
+          </label>
+        </div>
+        <p id="search-hint" class="microcopy">Exact substring match. Language filter is case-insensitive; original tags are retained.</p>
+        <div id="field-list" class="field-list" aria-live="polite" aria-busy="true">
+          <p class="muted" id="loading-label">Loading local fixture…</p>
+        </div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel activity-panel" aria-labelledby="activity-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" id="practice-label">PRACTICE</p>
+              <h3 id="activity-heading">Reuse the same content</h3>
+            </div>
+            <span class="count-pill" id="activity-count">2 activities</span>
+          </div>
+
+          <article class="activity-card" aria-labelledby="flashcard-heading">
+            <div class="activity-topline"><span class="type-chip" id="flashcard-type">01 · FLASHCARD</span><span class="skill-chip" id="recognition-skill">Visual recognition</span></div>
+            <h4 id="flashcard-heading">What does this mean?</h4>
+            <div class="prompt-word" lang="ja-JP" dir="auto">学習</div>
+            <p id="flashcard-answer" class="answer-reveal" hidden>Learning</p>
+            <button id="reveal-answer" class="button button-secondary" type="button" aria-expanded="false">Reveal answer</button>
+            <div id="flashcard-rating" class="rating-actions" hidden>
+              <button id="flashcard-known" class="button button-secondary" type="button">I knew it</button>
+              <button id="flashcard-missed" class="button button-quiet" type="button">Need to review</button>
+            </div>
+          </article>
+
+          <article class="activity-card mcq-card" aria-labelledby="mcq-heading">
+            <div class="activity-topline"><span class="type-chip" id="mcq-type">02 · MULTIPLE CHOICE</span><span class="skill-chip" id="recognition-skill-2">Meaning recognition</span></div>
+            <h4 id="mcq-heading">Choose the closest meaning</h4>
+            <div class="mcq-options" id="mcq-options">
+              <button type="button" class="choice" lang="en" data-correct="true">Learning</button>
+              <button type="button" class="choice" lang="en" data-correct="false">Transportation</button>
+              <button type="button" class="choice" lang="en" data-correct="false">Sleep</button>
+            </div>
+            <p id="mcq-feedback" class="feedback" aria-live="polite"></p>
+          </article>
+
+          <div class="attempt-summary">
+            <div><span id="attempts-label" class="muted">Recorded attempts</span><strong id="attempt-count">0</strong></div>
+            <div><span id="activity-date-label" class="muted">Local date</span><strong id="local-date">—</strong></div>
+          </div>
+        </section>
+
+        <section class="panel media-panel" aria-labelledby="media-heading">
+          <div class="panel-heading compact-heading">
+            <div><p class="eyebrow" id="media-label">MEDIA METADATA</p><h3 id="media-heading">Audio attachment</h3></div>
+            <span class="type-chip" id="media-local-chip">LOCAL</span>
+          </div>
+          <p class="media-name" lang="ja-JP">日本語の発音 · sample audio metadata</p>
+          <p class="microcopy" id="media-note">Metadata record only; no audio binary is bundled in this experiment.</p>
+          <div class="media-meta"><span id="media-language">ja-JP</span><span>audio/ogg</span><span>1.8 s</span></div>
+        </section>
+
+        <section class="panel backup-panel" aria-labelledby="backup-heading">
+          <div class="panel-heading compact-heading">
+            <div><p class="eyebrow" id="backup-label">DATA PORTABILITY</p><h3 id="backup-heading">Backup and restore</h3></div>
+          </div>
+          <p id="backup-description" class="microcopy">Export this prototype's local records as JSON, or restore a previously exported JSON backup.</p>
+          <div class="backup-actions">
+            <button id="export-backup" class="button button-secondary" type="button">Export JSON</button>
+            <label class="button button-quiet" for="import-backup" id="import-label">Import JSON</label>
+            <input id="import-backup" class="sr-only" type="file" accept="application/json,.json">
+          </div>
+          <p id="backup-feedback" class="feedback" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+
+    <section class="prototype-footer" aria-labelledby="scope-title">
+      <strong id="scope-title">Prototype boundary</strong>
+      <span id="scope-text">Chromium/Linux browser experiment only. It does not validate native mobile/desktop IME, assistive technology, production sync, or speech evaluation.</span>
+    </section>
+    <pre id="test-results" class="test-results" hidden aria-live="polite"></pre>
+  </main>
+  <script type="module" src="./dist/app.js"></script>
+</body>
+</html>

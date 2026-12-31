@@ -1,0 +1,104 @@
+--------------------------------------------------------
+[2026-12-31 11:37:00] Project bootstrap 0.1.0
+Editor: Project Engineering
+--------------------------------------------------------
++ Added     Requirements reconstruction and traceable requirement matrices
++ Added     Initial platform compatibility and feature dependency maps
++ Added     Technology landscape research and candidate comparison
++ Added     Risk register and controlled prototype test plan
+> Notes     No final technology selection; prototype evidence is required first
+> Notes     Workspace: Linux x86-64; Flutter, Gradle, .NET and Rust toolchains not found on PATH
+--------------------------------------------------------
+--------------------------------------------------------
+[2026-12-31 11:55:00] Experimental persistence spike 0.1.1
+Editor: Project Engineering
+--------------------------------------------------------
++ Added     Framework-neutral SQLite schema spike: collections, decks, notes, objectives, activities, attempts, media metadata
++ Added     Atomic import-batch rollback, idempotency key, integrity-checked database backup
++ Added     Nine tests for relationships, outcomes, attempt provenance, rollback, WAL and restore
+* Changed   README and milestone state to distinguish persistence spike from the future GUI prototypes
+> Notes     9/9 tests passed on Python 3.13.5 / Linux x86-64
+> Notes     SQLite is provisional and not selected as the production database
+--------------------------------------------------------
+--------------------------------------------------------
+[2026-12-31 12:02:00] Reference schema constraint update 0.1.2
+Editor: Project Engineering
+--------------------------------------------------------
+! Fixed     Enforced attempt skill/objective consistency with a composite foreign key
+! Fixed     Enforced consistency between assisted/independent correctness and assistance flag
++ Added     Regression test for skill/objective mismatch
+> Notes     10/10 tests pass; not a performance benchmark
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-12-31 17:31:31] Version 0.1.3
+Editor: SSTUD Engineering
+--------------------------------------------------------
++ Added     Multilingual content and UI localisation requirements
++ Added     Synthetic fixtures for Latin, CJK, RTL, Cyrillic, Indic, Thai, Greek and emoji
+* Changed   SQLite experiment schema v1 -> v2 with derived language-tagged text-field index
++ Added     Exact substring search filtered by language tag; preserved source text
++ Added     Non-destructive Unicode comparison helper and migration/backfill tests
++ Added     Repository audit and multilingual persistence reports
+> Notes     21 automated tests pass; UI and native-platform multilingual behaviour remain unverified
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-12-31 17:31:31] Verification hardening 0.1.3
+Editor: SSTUD Engineering
+--------------------------------------------------------
+* Changed   Language-tag filtering now follows BCP 47 case-insensitive matching while preserving source spelling
++ Added     Tests for case-insensitive tag lookup and no inferred language on untagged fields
+! Fixed     Invalid non-string direction metadata now fails validation cleanly
+> Notes     Final combined suite: 23 passed in 0.93 seconds; UI/platform behaviour remains unverified
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-12-31 17:32:59] Multilingual verification 0.1.3
+Editor: SSTUD Engineering
+--------------------------------------------------------
++ Added     Private-use language-tag syntax fixture and test
+* Changed   BCP 47-style tag syntax validator to allow private-use and grandfathered one-letter prefixes
+> Notes     Final combined regression suite: 24 passed in 0.89 seconds on Python 3.13.5 / pytest 9.0.2 / Linux x86-64
+> Evidence  reports/stage_02_multilingual_test_output.txt
+--------------------------------------------------------
+
+
+--------------------------------------------------------
+[2026-12-31 17:43:12] Browser web reference prototype 0.1.4
+Editor: SSTUD Engineering
+--------------------------------------------------------
++ Added     Isolated TypeScript browser vertical slice with en/ja/ar UI catalogs and multilingual field rendering source
++ Added     Flashcard meaning-recall and MCQ meaning-recognition workflows sharing the same note
++ Added     IndexedDB persistence, attempt record and JSON backup/restore source with transaction/record validation
++ Added     11 Node.js domain, fixture, Unicode and locale catalog tests
+* Changed   Corrected pytest import discovery so the complete 24-test Python suite runs from project root
+* Changed   Kept source-language text intact; exact substring search only; explicit field language/direction metadata
+> Notes     TypeScript 5.8.3 build passes; 11/11 Node tests pass; 24/24 Python tests pass
+! Blocked   Chromium 144 failed to start before navigation in headless, Xvfb and D-Bus attempts; browser/IndexedDB runtime remains unverified
+> Notes     No final framework selection; browser slice is not a Tauri/Rust integration or release application
+--------------------------------------------------------
+
+
+--------------------------------------------------------
+[2026-12-31 17:44:44] Duplicate multilingual field identity guard 0.1.4
+Editor: SSTUD Engineering
+--------------------------------------------------------
+! Fixed     Reject duplicate note/path/language identities instead of overwriting an indexed localized field
++ Added     Root scripts/run_tests.sh for reproducible Python and TypeScript/domain test execution
++ Added     Captured browser startup stderr for Xvfb and D-Bus attempts
+> Notes     Python suite 24/24; TypeScript build and Node.js suite 12/12 pass
+> Notes     Browser UI and IndexedDB remain unverified; no Chromium DOM output was produced
+--------------------------------------------------------
+
+
+--------------------------------------------------------
+[2026-12-31 17:44:44] Final locale-switch consistency pass 0.1.4
+Editor: SSTUD Engineering
+--------------------------------------------------------
+! Fixed     Refresh activity count when switching interface locale
++ Added     Localized initial fixture-loading message in en/ja/ar catalogs
+* Changed   Replaced fixed English footer aria-label with localized labelled-by heading
+> Notes     Final scripted run: 24 Python tests pass; 12 Node tests pass; TypeScript build passes
+> Notes     Static HTTP test: 8/8 HTML, JS, CSS and JSON resources returned HTTP 200
+--------------------------------------------------------
