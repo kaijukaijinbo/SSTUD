@@ -6,12 +6,14 @@ It deliberately models content, objectives, activities, and attempts separately.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
+import unicodedata
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 VALID_OUTCOMES = {
     "correct_independent",
     "correct_assisted",
@@ -121,12 +123,27 @@ CREATE TABLE IF NOT EXISTS note_media (
     PRIMARY KEY(note_id, media_id, relationship)
 );
 
+-- A derived, language-aware index over text nodes that explicitly carry a
+-- language tag. Original note content remains authoritative and unchanged.
+CREATE TABLE IF NOT EXISTS note_text_fields (
+    note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+    field_path TEXT NOT NULL,
+    language_tag TEXT NOT NULL COLLATE NOCASE,
+    text_direction TEXT NOT NULL CHECK(text_direction IN ('ltr', 'rtl', 'auto')),
+    text_value TEXT NOT NULL,
+    PRIMARY KEY(note_id, field_path, language_tag)
+);
+CREATE INDEX IF NOT EXISTS ix_note_text_language_path
+    ON note_text_fields(language_tag, field_path);
+CREATE INDEX IF NOT EXISTS ix_note_text_note
+    ON note_text_fields(note_id);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
     schema_version INTEGER NOT NULL
 );
 INSERT INTO schema_meta(singleton, schema_version)
-VALUES (1, 1)
+VALUES (1, 2)
 ON CONFLICT(singleton) DO NOTHING;
 """
 
@@ -136,6 +153,76 @@ def _json(value: Any) -> str:
         return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     except (TypeError, ValueError) as exc:
         raise ValueError(f"Value is not JSON serializable: {exc}") from exc
+
+
+_LANGUAGE_TAG_RE = re.compile(r"^(?:[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*|[xXiI](?:-[A-Za-z0-9]{1,8})+)$")
+_VALID_DIRECTIONS = {"ltr", "rtl", "auto"}
+
+
+def normalise_for_comparison(text: str, form: str = "NFC") -> str:
+    """Return a derived Unicode comparison form; never mutate stored source text."""
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+    if form not in {"NFC", "NFD", "NFKC", "NFKD"}:
+        raise ValueError(f"Unsupported Unicode normalization form: {form}")
+    return unicodedata.normalize(form, text)
+
+
+def _localized_text_nodes(content: Any) -> list[tuple[str, str, str, str]]:
+    """Extract text nodes with explicit language metadata from arbitrary note JSON.
+
+    This intentionally does not infer a language from a collection or note. It
+    indexes only nodes shaped like {"text": ..., "lang": ...}.
+    """
+    found: list[tuple[str, str, str, str]] = []
+
+    def join_path(base: str, part: str) -> str:
+        return f"{base}.{part}" if base else part
+
+    def walk(value: Any, path: str = "") -> None:
+        if isinstance(value, dict):
+            if "text" in value and "lang" in value:
+                text_value = value["text"]
+                language_tag = value["lang"]
+                direction = value.get("direction", "auto")
+                if not isinstance(text_value, str):
+                    raise ValueError(f"Localized text at {path or 'text'} must be a string")
+                if not isinstance(language_tag, str) or not _LANGUAGE_TAG_RE.fullmatch(language_tag):
+                    raise ValueError(f"Invalid language tag at {path or 'text'}: {language_tag!r}")
+                if not isinstance(direction, str) or direction not in _VALID_DIRECTIONS:
+                    raise ValueError(f"Invalid text direction at {path or 'text'}: {direction!r}")
+                if not path:
+                    path = str(value.get("key", "text"))
+                found.append((path, language_tag, direction, text_value))
+                # Other members may contain independently language-tagged nodes.
+                for key, child in value.items():
+                    if key not in {"text", "lang", "direction", "key"}:
+                        walk(child, join_path(path, str(key)))
+                return
+            for key, child in value.items():
+                if key == "key":
+                    continue
+                walk(child, join_path(path, str(key)))
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                segment = str(child.get("key", index)) if isinstance(child, dict) else str(index)
+                walk(child, join_path(path, segment))
+
+    walk(content)
+    return found
+
+
+def _insert_localized_text_index(
+    db: sqlite3.Connection, note_id: str, content: Mapping[str, Any]
+) -> None:
+    nodes = _localized_text_nodes(content)
+    if nodes:
+        db.executemany(
+            "INSERT INTO note_text_fields(note_id,field_path,language_tag,text_direction,text_value) "
+            "VALUES(?,?,?,?,?)",
+            [(note_id, field_path, language_tag, direction, text_value)
+             for field_path, language_tag, direction, text_value in nodes],
+        )
 
 
 class ReferenceStore:
@@ -181,7 +268,24 @@ class ReferenceStore:
             version = conn.execute(
                 "SELECT schema_version FROM schema_meta WHERE singleton=1"
             ).fetchone()[0]
-            if version != SCHEMA_VERSION:
+            if version == 1:
+                # v1 stored note content as JSON but had no language-aware text index.
+                # Rebuild the derived table transactionally without changing source JSON.
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    conn.execute("DELETE FROM note_text_fields")
+                    rows = conn.execute("SELECT id, content_json FROM notes").fetchall()
+                    for row in rows:
+                        _insert_localized_text_index(conn, row["id"], json.loads(row["content_json"]))
+                    conn.execute(
+                        "UPDATE schema_meta SET schema_version=? WHERE singleton=1",
+                        (SCHEMA_VERSION,),
+                    )
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
+            elif version != SCHEMA_VERSION:
                 raise RuntimeError(
                     f"Unsupported schema version {version}; expected {SCHEMA_VERSION}"
                 )
@@ -211,12 +315,15 @@ class ReferenceStore:
     def create_note(
         self, *, id: str, deck_id: str, content: Mapping[str, Any], now: str,
     ) -> None:
+        # Validate and derive metadata before opening the write transaction.
+        _localized_text_nodes(content)
         with self.transaction() as db:
             db.execute(
                 "INSERT INTO notes(id,deck_id,content_json,created_at,updated_at) "
                 "VALUES(?,?,?,?,?)",
                 (id, deck_id, _json(content), now, now),
             )
+            _insert_localized_text_index(db, id, content)
 
     def create_objective(
         self, *, id: str, note_id: str, skill_key: str,
@@ -283,11 +390,13 @@ class ReferenceStore:
                              row["created_at"], row["updated_at"], row.get("deleted_at")),
                         )
                     elif group == "notes":
+                        _localized_text_nodes(row["content"])
                         db.execute(
                             "INSERT INTO notes VALUES(?,?,?,?,?,?,?)",
                             (row["id"], row["deck_id"], _json(row["content"]), row["created_at"],
                              row["updated_at"], row.get("revision", 1), row.get("deleted_at")),
                         )
+                        _insert_localized_text_index(db, row["id"], row["content"])
                     elif group == "objectives":
                         db.execute(
                             "INSERT INTO learning_objectives VALUES(?,?,?,?,?,?)",
@@ -344,6 +453,61 @@ class ReferenceStore:
         conn = self._connect()
         try:
             return int(conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0])
+        finally:
+            if conn is not self._memory_connection:
+                conn.close()
+
+    def get_note_content(self, note_id: str) -> dict[str, Any] | None:
+        conn = self._connect()
+        try:
+            row = conn.execute(
+                "SELECT content_json FROM notes WHERE id=?", (note_id,)
+            ).fetchone()
+            return json.loads(row["content_json"]) if row else None
+        finally:
+            if conn is not self._memory_connection:
+                conn.close()
+
+    def list_note_text_fields(self, note_id: str) -> list[dict[str, Any]]:
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT field_path,language_tag,text_direction,text_value "
+                "FROM note_text_fields WHERE note_id=? ORDER BY field_path,language_tag",
+                (note_id,),
+            ).fetchall()
+            return [dict(row) for row in rows]
+        finally:
+            if conn is not self._memory_connection:
+                conn.close()
+
+    def search_note_text(
+        self, query: str, *, language_tag: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Find exact, case-sensitive substrings in explicitly tagged text fields.
+
+        This is a correctness-oriented substring search, not stemming, linguistic
+        tokenisation or a claim of full-text search support for every language.
+        The language index narrows searches by BCP-47-style tag.
+        """
+        if not isinstance(query, str) or not query:
+            raise ValueError("query must be a non-empty string")
+        sql = (
+            "SELECT note_id,field_path,language_tag,text_direction,text_value "
+            "FROM note_text_fields WHERE instr(text_value, ?) > 0"
+        )
+        params: list[Any] = [query]
+        if language_tag is not None:
+            if not isinstance(language_tag, str) or not _LANGUAGE_TAG_RE.fullmatch(language_tag):
+                raise ValueError(f"Invalid language tag: {language_tag!r}")
+            # BCP 47 tags are case-insensitive; preserve the original stored
+            # spelling but match the ASCII tag subtags without case sensitivity.
+            sql += " AND language_tag=? COLLATE NOCASE"
+            params.append(language_tag)
+        sql += " ORDER BY note_id,field_path,language_tag"
+        conn = self._connect()
+        try:
+            return [dict(row) for row in conn.execute(sql, params).fetchall()]
         finally:
             if conn is not self._memory_connection:
                 conn.close()

@@ -1,6 +1,6 @@
 # Functional Requirements Matrix
 
-**Baseline:** Master Project Specification, 2026-12-31.  
+**Baseline:** Master Project Specification and SSTUD multilingual handoff, 2026-12-31.  
 **Status convention:** `Required` means part of the target product; `Later` means explicitly sequenced after the core foundation. No feature in this table is marked implemented by this document.
 
 | ID | Area | Requirement | Priority | Acceptance evidence |
@@ -39,3 +39,14 @@
 | FR-032 | Platforms | Build and verify native experiences for six target environments | Required | Platform-by-platform build, smoke and capability evidence |
 | FR-033 | Import/export | Support text/interchange and selective media export | Required | Export can be parsed and restored in supported formats |
 | FR-034 | Accessibility | Support keyboard, touch, scalable text, contrast, screen readers and reduced motion | Required | Platform accessibility checks and test report |
+
+| FR-035 | Internationalisation | Localise all user-facing UI strings through externalised resources | Required | Translation catalog completeness/fallback tests and manual UI locale switch |
+| FR-036 | Multilingual content | Store per-field language tags, script/region variants and text direction | Required | One note contains multiple BCP 47-tagged languages and RTL/LTR fields |
+| FR-037 | Unicode | Preserve source text and support canonical/compatibility forms without destructive mutation | Required | NFC/NFD round trips; diacritics, kana, tone marks, Arabic marks and emoji fixtures |
+| FR-038 | Directionality | Correctly present RTL, LTR and mixed-direction content | Required | Arabic/Hebrew and mixed-direction UI layout tests on every supported UI platform |
+| FR-039 | Input | Support IME composition and grapheme-safe cursor/selection behaviour | Required | Japanese, Chinese, Korean and Indic input/editor tests on each platform |
+| FR-040 | Search | Provide language-aware search, segmentation, collation and configurable matching | Required | Script-specific search fixtures; documented tokenizer/provider limitations |
+| FR-041 | Evaluation | Apply language- and activity-specific answer comparison policies | Required | Japanese, Chinese, Arabic, Hebrew, Vietnamese and Indic near-miss/alternate-answer tests |
+| FR-042 | Localisation | Format dates, times, numbers, plurals and accessibility text by active UI locale | Required | Locale switch tests without mutation of stored learning content |
+| FR-043 | Speech | Report TTS/ASR language and locale capability per provider | Required | Provider-language matrix with offline/online, quality and availability results |
+| FR-044 | Multilingual migration | Preserve language metadata, mixed scripts and direction fields through import/export and sync | Required | Backup, restore, migration and simulated multi-device hash/field parity |

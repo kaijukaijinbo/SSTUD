@@ -1,0 +1,12 @@
+dbus-daemon[2243]: [session uid=0 pid=2243 pidfd=5] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+[2244:2274:1231/093951.071192:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[2244:2274:1231/093951.084217:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[2244:2274:1231/093951.084241:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[2244:2274:1231/093951.334118:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[2244:2274:1231/093951.334168:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+dbus-daemon[2243]: [session uid=0 pid=2243 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=0 pid=2244 comm="/usr/lib/chromium/chromium --show-component-extens" label="kernel")
+dbus-daemon[2243]: [session uid=0 pid=2243 pidfd=5] Successfully activated service 'org.a11y.Bus'
+[2244:2244:1231/093951.519704:ERROR:dbus/object_proxy.cc:573] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+[2244:2274:1231/094002.777447:FATAL:dbus/bus.cc:1246] D-Bus connection was disconnected. Aborting.
+[2244:2244:1231/094002.785160:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
+[1231/094002.832509:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:37] process not stopped

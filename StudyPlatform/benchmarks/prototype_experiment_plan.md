@@ -103,3 +103,31 @@ For every candidate, record:
 - Platform coverage and unverified targets.
 - Improvements and regression results.
 - Decision: retain, improve or reject, with reasons.
+
+## 10. Multilingual workload extension — 2026-12-31
+
+The shared workload now includes the synthetic multilingual fixture at:
+
+- `experiments/multilingual/fixtures/multilingual_notes.json`
+- `experiments/browser_web_reference/fixtures/multilingual_notes.json`
+
+It contains two synthetic notes with 34 explicitly tagged text nodes, 19 distinct language tags and 11 script families, including Latin languages, Japanese, Simplified/Traditional Chinese, Korean, Arabic, Hebrew, Cyrillic, Devanagari, Thai, Greek and supplementary-plane emoji.
+
+The candidate workload must additionally verify:
+
+1. Storage/retrieval preserves original text, tag spelling and direction metadata.
+2. One note can contain multiple languages and mixed-script fields.
+3. Language-tag matching is case-insensitive without mutating the stored tag.
+4. Exact substring tests preserve meaningful diacritics and kana distinctions.
+5. NFC/NFD derived comparison does not overwrite source values; NFKC is an explicit opt-in.
+6. RTL text is associated with correct metadata and mixed-direction identifiers can be isolated.
+7. UI language switching is tested independently from learning-content language.
+8. Translation catalogues are complete for the strings included in the prototype.
+9. Backup/restore preserves multilingual metadata and content hashes.
+10. Input method, cursor/selection, shaping, accessibility and screen-reader checks are recorded separately from storage tests.
+
+The current browser reference covers source code and pure-domain/catalogue tests only. Its browser/IndexedDB self-test is authored but unverified. Do not use its results as performance data or as evidence of working RTL/IME behaviour.
+
+## 11. Test environment blocker log
+
+The current Linux workspace has Node.js 22.16.0, npm 10.9.2 and TypeScript 5.8.3. Chromium 144.0.7559.96 is installed but failed to complete navigation when invoked headless and under Xvfb / a temporary D-Bus session. Captured stderr is stored in `reports/browser_chromium_xvfb_stderr.txt` and `reports/browser_chromium_dbus_stderr.txt`. Native Flutter, Gradle, .NET and Rust toolchains are not on PATH. This is an environment limitation, not evidence that any candidate is unsuitable.

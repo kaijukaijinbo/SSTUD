@@ -5,6 +5,12 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+
+# Keep the test runnable both directly and from the repository root.
+REFERENCE_MODULE_DIR = Path(__file__).resolve().parents[1] / "sqlite_reference"
+if str(REFERENCE_MODULE_DIR) not in sys.path:
+    sys.path.insert(0, str(REFERENCE_MODULE_DIR))
 
 from reference_store import ReferenceStore
 

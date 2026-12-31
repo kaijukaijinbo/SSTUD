@@ -89,6 +89,12 @@ The initial screen identifies Flutter framework BSD-3-Clause licensing (with eng
 
 No controlled application benchmark has been run. No framework prototype has yet executed the full vertical slice. The only measured environment information is tool availability/version output recorded above. Official platform support statements are research findings, not runtime test results.
 
+### TypeScript browser reference experiment
+
+An isolated TypeScript/DOM/IndexedDB browser vertical slice was added as a limited experiment because Node.js 22.16.0 and TypeScript 5.8.3 are available. It compiles and its 11 pure-domain/fixture/catalogue tests pass. Static HTTP checks also return HTTP 200 for its HTML, CSS, compiled modules, locale catalogues and fixture. This adds evidence that a small externalized-catalogue browser frontend can be authored and type-checked in the current workspace.
+
+It does **not** test Tauri 2, Rust interoperability, native APIs, mobile lifecycle, filesystem integration, app-store packaging or desktop shell performance. Chromium 144 failed to complete navigation in this environment; therefore DOM rendering and IndexedDB are not verified. Do not treat this browser reference as an integrated finalist prototype or as a framework selection. See `reports/stage_02_browser_web_prototype_report.md`.
+
 ## 12. Problems and limitations discovered
 
 - Flutter SDK, Dart SDK, Gradle, .NET and Rust toolchains are not present in this workspace.
@@ -167,3 +173,81 @@ Stage 2: prepare isolated, equivalent prototype projects for the finalists. Each
 - [Anki Python module](https://github.com/ankitects/anki/blob/main/docs-site/addons/the-anki-module.mdx) — current package import/export APIs.
 - [Anki FSRS docs](https://docs.ankiweb.net/deck-options.html#fsrs) — FSRS settings and client compatibility.
 - [FSRS Rust implementation](https://github.com/open-spaced-repetition/fsrs-rs) — implementation, scheduler and optimiser.
+
+
+---
+
+# Research Addendum — Multilingual requirements and current platform documentation
+
+**Snapshot/access date:** 2026-12-31  
+**Status:** Research finding; no production technology selection.  
+**Evidence type:** Official documentation review. Not a project build or compatibility test.
+
+## A. Updated hard requirements
+
+The candidate bake-off now includes separate gates for: externalized UI localization; multiple language tags per note/field/activity; script and region tags; RTL/LTR/auto and mixed direction; font fallback and shaping; IME composition; grapheme-aware editing; locale-aware formatting/sorting; language-aware search and answer evaluation; accessibility announcements; audio provider capability by language; import/export/sync preservation.
+
+The multilingual fixture baseline is defined in `experiments/multilingual/fixtures/multilingual_notes.json` and the test plan in `docs/multilingual_test_strategy.md`. The fixture includes Latin languages (en/de/fr/es/pt/vi), Japanese, zh-Hans/zh-Hant, Korean, Arabic, Hebrew, Russian, Ukrainian, Hindi, Marathi, Thai, Greek and emoji/supplementary-plane content. These fixtures demonstrate data-layer cases only unless executed in a UI/device test.
+
+## B. Current official platform findings
+
+### Flutter / Dart
+
+Flutter's current supported-platforms page states that the 3.50 release line supports Android API 24+, iOS 15+, Windows 10/11, macOS 12+, Debian 10+ and Ubuntu 20.04 LTS+; it lists browser versions and WebAssembly conditions separately. The same page says Intel Mac support is being phased out, with macOS 27 requiring Apple Silicon. Flutter documents an app-localization workflow with locale-specific Material/Cupertino widgets and localized resources. These claims make Flutter a strong first finalist for a single UI codebase but do not establish correct StudyPlatform IME, bidi, font, accessibility or plugin behaviour.
+
+Sources:
+- https://docs.flutter.dev/reference/supported-platforms
+- https://docs.flutter.dev/ui/internationalization
+
+### Kotlin Multiplatform / Compose Multiplatform
+
+Compose Multiplatform 1.13.0 documents Android API 21, iOS 14, macOS 13 arm64, Windows 10 x64/ARM64, Ubuntu 20.04 x64/ARM64 and WebAssembly browsers with WasmGC. The documentation says supported Compose Multiplatform releases are 64-bit only. The FAQ describes Android/iOS/desktop UI support as Stable and Wasm web UI support as Beta. KMP can selectively share domain/data logic; choosing native platform UI rather than shared Compose web is a separate architecture possibility and would need equivalent UI tests.
+
+Sources:
+- https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html
+- https://kotlinlang.org/docs/multiplatform/faq.html
+- https://kotlinlang.org/docs/multiplatform/supported-platforms.html
+
+### Tauri 2 / TypeScript / Rust
+
+Tauri plugins explicitly declare support by platform as full, partial or none. A plugin may have a Cargo crate, NPM package, Android library and Swift package; therefore plugin availability and mobile integration are per-feature concerns, not a blanket property of the shell. The candidate's browser application must be tested as a separate frontend deployment. This architecture remains viable but incurs integration and multi-language maintenance cost that must be measured.
+
+Source: https://v2.tauri.app/develop/plugins/
+
+### C# / Avalonia
+
+Avalonia's current platform documentation lists Windows, macOS, Linux, iOS, Android and WebAssembly but separates support into Tier 1 (fully tested), Tier 2 (best effort) and Tier 3 (commercial support only). Its current guide requires .NET 10 for iOS/Android and .NET 8+ for desktop/WebAssembly. OS-version support is detailed by platform. This is not equivalent to six equally maintained targets; the exact tier table must be pinned to the tested Avalonia release and the intended supported OS matrix.
+
+Sources:
+- https://docs.avaloniaui.net/docs/supported-platforms
+- https://docs.avaloniaui.net/docs/avalonia12-breaking-changes
+
+## C. Multilingual standards and implementation implications
+
+- BCP 47 tags are the product's language/locale metadata convention. IETF RFC 5646 and RFC 4647 define the BCP 47 family; W3C's 2026 language-tag note recommends referencing BCP 47 rather than individual constituent RFCs. A well-formed tag and a registry-valid tag are different validation levels. The current prototype uses only a conservative syntax screen, not IANA registry validation.
+  - https://www.rfc-editor.org/info/bcp47/
+  - https://www.w3.org/TR/2026/DNOTE-ltli-20261120/
+- Text direction is separate from language identification. W3C material describes LTR/RTL/auto base direction and recommends declaring known direction rather than relying on inference in every case. The prototype stores direction metadata but does not render it.
+  - https://www.w3.org/TR/2026/NOTE-international-specs-20260716/
+  - https://www.w3.org/International/docs/bp-html-bidi/
+- Unicode 18.0 UAX #15 (dated 2026-08-12) defines NFC/NFD/NFKC/NFKD. Compatibility forms can collapse distinctions; the product therefore preserves original values and uses normalization only as a derived evaluation choice.
+  - https://www.unicode.org/reports/tr15/
+- Unicode 18.0 UAX #29 (dated 2026-09-01) covers grapheme, word and sentence boundaries. Grapheme-aware input must be tested in UI controls; a database round trip does not test caret/selection boundaries.
+  - https://www.unicode.org/reports/tr29/
+- SQLite FTS5 default `unicode61` is based on Unicode 6.1 and removes Latin diacritics by default; it tokenizes runs of letters/numbers and offers a trigram tokenizer for substring matching. It is useful infrastructure, but not a universal linguistic segmenter for Japanese, Chinese, Thai or other languages. The persistence spike uses a language-tagged exact-substring index rather than claiming full-text linguistic search.
+  - https://www.sqlite.org/fts5.html
+
+## D. Provisional comparison update
+
+| Candidate | Multilingual strengths evidenced by docs | Main validation required |
+|---|---|---|
+| Flutter | Built-in app-localization workflow and broad official deployment support | RTL widgets, shaping/font fallback, IME, screen reader language, text editing and WebAssembly/browser persistence |
+| Compose Multiplatform | Stable Android/iOS/desktop UI; shared Kotlin domain; separate Wasm web status clearly documented | RTL and input behaviour per target; web Beta risk; browser persistence; accessibility parity |
+| Tauri + web frontend | Mature browser localization/text APIs can be combined with platform wrappers; plugin support levels are explicit | Every plugin's mobile support; native IME and file/media integration; Rust/native bridge failure paths; separate web deploy |
+| Avalonia | Six target categories documented, with explicit support tiers and .NET requirements | Current tier for every OS release; text shaping/IME/RTL on mobile/WebAssembly; browser storage; accessibility parity |
+
+No numerical i18n score is assigned without the equivalent UI prototype running on the same scripted workload. No framework is declared multilingual-complete from storage or localization documentation alone.
+
+## E. Workstation state rechecked
+
+Observed commands on Linux x86-64, Python 3.13.5: Python and pytest are available; Node.js 22.16.0, npm, Java and `kotlinc` are on PATH; Flutter, Dart, Gradle, .NET, Rust and Cargo are not found on PATH. Android SDK, Xcode and Windows build toolchains are unavailable/unverified in this environment. This limits complete finalists to toolchain-independent spikes and possibly browser-only tests; it does not justify excluding native candidates.

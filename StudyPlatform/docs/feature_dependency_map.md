@@ -6,9 +6,12 @@ The application is sequenced around data integrity and the learning loop. Later 
 flowchart TD
   A[Requirements and platform research] --> B[Technology prototypes and selection]
   B --> C[Architecture and versioned domain model]
-  C --> D[Local persistence, migrations and logging]
+  C --> I[Unicode, language metadata and i18n contracts]
+  I --> D[Local persistence, migrations and logging]
+  I --> E[Language-aware content and field direction]
   D --> E[Content model: collections, decks, notes, fields]
   E --> F[Learning objectives]
+  I --> H[Language-aware input, rendering and evaluation]
   F --> G[Activity contract and template validation]
   G --> H[Initial activity types]
   H --> I[Answer evaluation and feedback]
@@ -48,3 +51,14 @@ flowchart TD
 - Do not treat media as an absolute path embedded in a note; use managed media records and integrity hashes.
 - Do not run imported executable templates in the main application trust domain.
 - Do not promise six-platform release until target-specific builds, persistence, media, accessibility and packaging have been tested.
+
+
+## Multilingual dependency constraints
+
+- Define language tags, direction metadata and Unicode-preservation rules before finalising the note/content schema.
+- Add UI translation resources and fallback/plural/locale infrastructure before the production navigation and settings UI are written.
+- Per-field language metadata must be available to editors, activity renderers, evaluators, search and audio adapters.
+- Language-aware evaluation must preserve source and learner input; derived comparison forms are policy outputs, not stored replacements.
+- IME, bidirectional rendering, font coverage and grapheme-safe editing require native UI/device tests; database-only tests cannot satisfy them.
+- Search must select a per-language analyzer/segmentation policy where needed. Do not rely on SQLite's default tokenizer as a universal linguistic analyzer.
+- TTS/ASR adapters must expose a verified language/locale capability matrix and remain optional to offline study.

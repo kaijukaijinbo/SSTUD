@@ -18,3 +18,11 @@
 | R-014 | Large collections, high media volume or search indexing degrades responsiveness | Medium | Medium | Large realistic fixtures, profiling, incremental indexes, media deduplication and pagination | Open |
 | R-015 | Reports overstate progress or tests | Medium | High | Evidence labels in every report; preserve raw results, environment and reproducible commands | Controlled |
 | R-016 | Cloud backend becomes a requirement for ordinary studying | Low | High | Keep local source of truth; remote services behind adapters; network-disabled acceptance tests | Controlled |
+
+| R-017 | Unicode storage is mistaken for complete multilingual support | High | High | Separate UI/content/input/search/speech capability matrices; exercise script fixtures on target devices | Open |
+| R-018 | Global normalization or diacritic stripping corrupts meaningful distinctions | Medium | Critical | Preserve source values; apply explicit derived comparison policy per language/activity; regression fixtures | Open |
+| R-019 | RTL and mixed-direction fields render or edit incorrectly | High | High | Field-level direction metadata, bidi isolation and native RTL/IME screenshot/input testing | Open |
+| R-020 | Search tokenizers fail on CJK/Thai/Indic or strip meaningful marks | High | High | Benchmark language-specific analyzers; do not assume default SQLite FTS tokenizer is sufficient | Open |
+| R-021 | UI localisation remains incomplete or inaccessible | Medium | High | Externalized catalogs, translation completeness CI, plural/fallback/a11y checks | Open |
+| R-022 | Speech providers have incomplete language/locale coverage or privacy/cost constraints | High | Medium | Provider-language capability matrix; optional adapters; offline fallback and disclosure | Open |
+| R-023 | Browser candidate compiles but runtime/IndexedDB verification is blocked by the current Chromium environment | Medium | High | Re-run `?test=1` in current Chromium/Firefox/WebKit; capture output; validate transaction, quota and restore behaviour before treating the web slice as functional | Open |
