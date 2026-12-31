@@ -1,8 +1,0 @@
-200 / 7642 bytes text/html
-200 /dist/app.js 15204 bytes text/javascript
-200 /dist/storage.js 7529 bytes text/javascript
-200 /styles.css 9172 bytes text/css
-200 /locales/en.json 2137 bytes application/json
-200 /locales/ja.json 2592 bytes application/json
-200 /locales/ar.json 2959 bytes application/json
-200 /fixtures/multilingual_notes.json 4877 bytes application/json
